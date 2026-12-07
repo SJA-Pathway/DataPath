@@ -8,6 +8,7 @@ Run: python -m datapath.generate
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import random
@@ -118,7 +119,11 @@ def from_compact(data: dict) -> list[dict]:
 
 
 def main() -> None:
-    out = Path(__file__).resolve().parent.parent / "data" / "postings.json"
+    parser = argparse.ArgumentParser(description="Generate fictional job postings.")
+    parser.add_argument("--output", type=Path,
+                        default=Path(__file__).resolve().parent.parent / "data" / "postings.json",
+                        help="Destination file (default: data/postings.json)")
+    out = parser.parse_args().output
     out.write_text(json.dumps(to_compact(generate()), separators=(",", ":")) + "\n")
     print(f"Wrote {N_POSTINGS} fictional postings to {out}")
 

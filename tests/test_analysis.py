@@ -28,6 +28,9 @@ class TestAnalysis(unittest.TestCase):
 
     def test_slope(self):
         self.assertAlmostEqual(slope([1, 3, 5, 7]), 2.0)
+        self.assertAlmostEqual(slope([4, 4, 4]), 0.0)
+        self.assertAlmostEqual(slope([7, 5, 3, 1]), -2.0)
+        self.assertAlmostEqual(slope([5]), 0.0)
 
     def test_salary_summary_orders_quantiles(self):
         s = salary_summary(self.rows, role="Data Engineer")

@@ -1,6 +1,7 @@
 import unittest
 
 from datapath import SalaryModel, load_postings, r2
+from datapath.model import _solve
 
 
 class TestModel(unittest.TestCase):
@@ -26,6 +27,18 @@ class TestModel(unittest.TestCase):
         jr = self.model.predict("Data Analyst", "Junior", "UK", ["SQL"])["salary"]
         lead = self.model.predict("Data Analyst", "Lead", "UK", ["SQL"])["salary"]
         self.assertGreater(lead, jr * 1.5)
+
+    def test_solve_known_system(self):
+        # Floating-point tolerance: 1e-9 (places=9) for exact linear solve.
+        sol = _solve([[2.0, 1.0], [1.0, -3.0]], [5.0, -1.0])
+        self.assertAlmostEqual(sol[0], 2.0, places=9)
+        self.assertAlmostEqual(sol[1], 1.0, places=9)
+
+    def test_solve_requires_pivoting(self):
+        # Zero on the diagonal forces partial pivoting; tolerance 1e-9 (places=9).
+        sol = _solve([[0.0, 2.0], [3.0, 1.0]], [4.0, 5.0])
+        self.assertAlmostEqual(sol[0], 1.0, places=9)
+        self.assertAlmostEqual(sol[1], 2.0, places=9)
 
 
 if __name__ == "__main__":

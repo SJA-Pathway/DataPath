@@ -91,7 +91,7 @@ Contributing is completely free and open to everyone. This track is aimed at peo
 2. Click **Claim on GitHub** so nobody duplicates your work.
 3. Fork, branch as `feat/<task-id>-short-name`, and open a PR with tests.
 4. Mark the task `"status": "done"` in `tasks.json` in the same PR.
-5. Run the tests and `node scripts/check-tasks.mjs` locally before you push. There is no hosted CI; verification is local.
+5. Run [local verification](CONTRIBUTING.md#verify-locally) before you push. There is no hosted CI.
 
 ### Monthly challenge
 

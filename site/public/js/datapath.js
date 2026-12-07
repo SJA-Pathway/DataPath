@@ -32,7 +32,16 @@ export function salarySummary(rows, filters) {
     const wo = sel.filter((r) => !r.skills.includes(s)).map((r) => r.salary);
     return w.length >= 15 && wo.length >= 15 ? { skill: s, uplift: median(w) / median(wo) - 1, n: w.length } : null;
   }).filter(Boolean).sort((a, b) => b.uplift - a.uplift).slice(0, 5);
-  return { count: sel.length, p25: quantile(sal, 0.25), median: quantile(sal, 0.5), p75: quantile(sal, 0.75), topSkills: top, rows: sel };
+  return {
+    count: sel.length,
+    p10: quantile(sal, 0.1),
+    p25: quantile(sal, 0.25),
+    median: quantile(sal, 0.5),
+    p75: quantile(sal, 0.75),
+    p90: quantile(sal, 0.9),
+    topSkills: top,
+    rows: sel,
+  };
 }
 
 /** Histogram with round bin edges. */

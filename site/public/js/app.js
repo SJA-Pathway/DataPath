@@ -34,6 +34,7 @@ function renderInsights() {
       ${kpi("Median", k(s.median), "50th percentile")}
       ${kpi("P75", k(s.p75), "75th percentile")}
     </dl>
+    <p class="help" style="margin:8px 0 0">P10–P90 band: <b>${k(s.p10)}–${k(s.p90)}</b> (10th to 90th percentile)</p>
     <h4 class="out-h">Salary distribution</h4>
     <div id="hist"></div>
 `;

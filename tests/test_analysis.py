@@ -31,8 +31,43 @@ class TestAnalysis(unittest.TestCase):
 
     def test_salary_summary_orders_quantiles(self):
         s = salary_summary(self.rows, role="Data Engineer")
-        self.assertTrue(s["p25"] < s["median"] < s["p75"])
+        self.assertTrue(s["p10"] < s["p25"] < s["median"] < s["p75"] < s["p90"])
         self.assertEqual(salary_summary(self.rows, role="Astronaut")["count"], 0)
+
+    def test_salary_summary_p10_p90_matches_hand_computed_and_js_twin(self):
+        import json
+        import shutil
+        import subprocess
+        from pathlib import Path
+
+        sample = [
+            {"role": "DE", "seniority": "Mid", "region": "US", "salary": v, "skills": []}
+            for v in [100_000, 120_000, 140_000, 160_000, 200_000]
+        ]
+        py = salary_summary(sample)
+        self.assertAlmostEqual(py["p10"], 108_000.0)
+        self.assertAlmostEqual(py["p25"], 120_000.0)
+        self.assertAlmostEqual(py["median"], 140_000.0)
+        self.assertAlmostEqual(py["p75"], 160_000.0)
+        self.assertAlmostEqual(py["p90"], 184_000.0)
+
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        js_path = (Path(__file__).resolve().parent.parent / "site" / "public" / "js" / "datapath.js").as_uri()
+        out = subprocess.check_output(
+            [
+                node,
+                "--input-type=module",
+                "-e",
+                f"import {{ salarySummary }} from {json.dumps(js_path)}; "
+                f"const s = salarySummary({json.dumps(sample)}); "
+                "console.log(JSON.stringify({count:s.count,p10:s.p10,p25:s.p25,median:s.median,p75:s.p75,p90:s.p90}));",
+            ],
+            text=True,
+        )
+        js = json.loads(out)
+        for key in ("count", "p10", "p25", "median", "p75", "p90"):
+            self.assertAlmostEqual(py[key], js[key])
 
     def test_trends_recover_generator_direction(self):
         t = {d["skill"]: d["change_pp_per_year"] for d in skill_trends(self.rows)}

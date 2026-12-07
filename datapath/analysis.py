@@ -33,7 +33,7 @@ def filter_postings(rows, role=None, seniority=None, region=None):
 
 
 def salary_summary(rows, **filters) -> dict:
-    """Count, p25, median, p75 and the top-paying skills (median uplift vs. postings without it)."""
+    """Count, p10, p25, median, p75, p90 and the top-paying skills (median uplift vs. postings without it)."""
     sel = filter_postings(rows, **filters)
     if not sel:
         return {"count": 0}
@@ -46,8 +46,15 @@ def salary_summary(rows, **filters) -> dict:
         if len(with_s) >= 15 and len(without) >= 15:
             uplift.append((s, median(with_s) / median(without) - 1, len(with_s)))
     uplift.sort(key=lambda x: -x[1])
-    return {"count": len(sel), "p25": quantile(sal, 0.25), "median": quantile(sal, 0.5), "p75": quantile(sal, 0.75),
-            "top_skills": [{"skill": s, "uplift": u, "n": n} for s, u, n in uplift[:5]]}
+    return {
+        "count": len(sel),
+        "p10": quantile(sal, 0.1),
+        "p25": quantile(sal, 0.25),
+        "median": quantile(sal, 0.5),
+        "p75": quantile(sal, 0.75),
+        "p90": quantile(sal, 0.9),
+        "top_skills": [{"skill": s, "uplift": u, "n": n} for s, u, n in uplift[:5]],
+    }
 
 
 def skill_share_by_month(rows, skill: str) -> list[tuple[str, float]]:
